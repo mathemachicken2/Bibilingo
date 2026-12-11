@@ -19,6 +19,11 @@ public class GlossaryTest : MonoBehaviour
         public int correctAnswerIndex;
     }
 
+    [Header("Lesson Settings")]
+    public ModeMenu modeMenu;
+
+    public bool isGlossaryLesson = true;
+
     [Header("Question")]
     public TMP_Text frenchWordText;
     public Button[] answerButtons = new Button[3];
@@ -39,23 +44,30 @@ public class GlossaryTest : MonoBehaviour
 
     [Header("Completion")]
     public GameObject completionPanel;
+    public TMP_Text scoreText;
+
+    public Button nextLessonButton;
+    public Button redeemPrizeButton;
 
     private int currentQuestionIndex = 0;
+    private int correctAnswers = 0;
     private bool hasAnswered = false;
+    private bool initialized = false;
+
+    public Button glossaryNextLessonButton;
+    public Button sentencesNextLessonButton;
 
     private void Start()
     {
-        // Hide feedback and completion objects
+
         correctImage.SetActive(false);
         correctText.gameObject.SetActive(false);
 
         wrongImage.SetActive(false);
         wrongText.gameObject.SetActive(false);
 
-        if (completionPanel != null)
-            completionPanel.SetActive(false);
+        completionPanel.SetActive(false);
 
-        // Connect answer buttons
         for (int i = 0; i < answerButtons.Length; i++)
         {
             int optionIndex = i;
@@ -65,15 +77,73 @@ public class GlossaryTest : MonoBehaviour
             );
         }
 
-        // Display first question
+        glossaryNextLessonButton.onClick.RemoveAllListeners();
+        sentencesNextLessonButton.onClick.RemoveAllListeners();
+
+        glossaryNextLessonButton.onClick.AddListener(
+            () => modeMenu.OpenOtherLesson(true)
+        );
+
+        sentencesNextLessonButton.onClick.AddListener(
+            () => modeMenu.OpenOtherLesson(false)
+        );
+
+        redeemPrizeButton.onClick.AddListener(
+            modeMenu.OpenPrizePanel
+        );
+
+        initialized = true;
+
         ShowQuestion();
+    }
+
+    public void StartNewAttempt()
+    {
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        hasAnswered = false;
+
+        correctImage.SetActive(false);
+        correctText.gameObject.SetActive(false);
+
+        wrongImage.SetActive(false);
+        wrongText.gameObject.SetActive(false);
+
+        completionPanel.SetActive(false);
+
+        frenchWordText.gameObject.SetActive(true);
+
+        foreach (Button button in answerButtons)
+        {
+            button.gameObject.SetActive(true);
+            button.interactable = true;
+        }
+
+        ShowCompletionButtons(false, false);
+
+        if (initialized)
+        {
+            ShowQuestion();
+        }
+    }
+
+    public void ShowCompletionButtons(bool showNextLesson, bool showRedeemPrize)
+    {
+        glossaryNextLessonButton.gameObject.SetActive(
+            showNextLesson && isGlossaryLesson
+        );
+
+        sentencesNextLessonButton.gameObject.SetActive(
+            showNextLesson && !isGlossaryLesson
+        );
+
+        redeemPrizeButton.gameObject.SetActive(showRedeemPrize);
     }
 
     private void ShowQuestion()
     {
         hasAnswered = false;
 
-        // Check if all questions are finished
         if (currentQuestionIndex >= questions.Length)
         {
             FinishTest();
@@ -82,10 +152,8 @@ public class GlossaryTest : MonoBehaviour
 
         GlossaryQuestion question = questions[currentQuestionIndex];
 
-        // Display French word
         frenchWordText.text = question.frenchWord;
 
-        // Display three English answers
         for (int i = 0; i < answerButtons.Length; i++)
         {
             TMP_Text buttonText =
@@ -99,13 +167,11 @@ public class GlossaryTest : MonoBehaviour
 
     private void SelectAnswer(int selectedIndex)
     {
-        // Prevent selecting multiple answers
         if (hasAnswered)
             return;
 
         hasAnswered = true;
 
-        // Disable all buttons
         foreach (Button button in answerButtons)
         {
             button.interactable = false;
@@ -113,9 +179,10 @@ public class GlossaryTest : MonoBehaviour
 
         GlossaryQuestion question = questions[currentQuestionIndex];
 
-        // Check answer
         if (selectedIndex == question.correctAnswerIndex)
         {
+            correctAnswers++;
+
             correctImage.SetActive(true);
             correctText.gameObject.SetActive(true);
         }
@@ -125,7 +192,6 @@ public class GlossaryTest : MonoBehaviour
             wrongText.gameObject.SetActive(true);
         }
 
-        // Move to next question after feedback
         StartCoroutine(NextQuestion());
     }
 
@@ -133,14 +199,12 @@ public class GlossaryTest : MonoBehaviour
     {
         yield return new WaitForSeconds(feedbackDuration);
 
-        // Hide feedback
         correctImage.SetActive(false);
         correctText.gameObject.SetActive(false);
 
         wrongImage.SetActive(false);
         wrongText.gameObject.SetActive(false);
 
-        // Move forward
         currentQuestionIndex++;
 
         ShowQuestion();
@@ -155,7 +219,10 @@ public class GlossaryTest : MonoBehaviour
             button.gameObject.SetActive(false);
         }
 
-        if (completionPanel != null)
-            completionPanel.SetActive(true);
+        scoreText.text = correctAnswers + "/" + questions.Length;
+
+        completionPanel.SetActive(true);
+
+        modeMenu.LessonCompleted(isGlossaryLesson);
     }
 }
