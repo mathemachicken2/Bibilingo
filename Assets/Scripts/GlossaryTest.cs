@@ -219,10 +219,37 @@ public class GlossaryTest : MonoBehaviour
             button.gameObject.SetActive(false);
         }
 
-        scoreText.text = correctAnswers + "/" + questions.Length;
+        scoreText.text = "Your score: " + correctAnswers + "/" + questions.Length;
 
         completionPanel.SetActive(true);
 
         modeMenu.LessonCompleted(isGlossaryLesson);
+    }
+
+    public void ResetProgress()
+    {
+        StopAllCoroutines();
+
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        hasAnswered = false;
+
+        correctImage.SetActive(false);
+        correctText.gameObject.SetActive(false);
+
+        wrongImage.SetActive(false);
+        wrongText.gameObject.SetActive(false);
+
+        completionPanel.SetActive(false);
+
+        frenchWordText.gameObject.SetActive(true);
+
+        foreach (Button button in answerButtons)
+        {
+            button.gameObject.SetActive(true);
+            button.interactable = true;
+        }
+
+        ShowCompletionButtons(false, false);
     }
 }
