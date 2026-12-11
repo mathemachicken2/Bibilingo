@@ -33,11 +33,16 @@ public class ModeMenu : MonoBehaviour
     private bool glossariesCompleted = false;
     private bool sentencesCompleted = false;
 
+    public GameObject prizeRevealImage;
+
     private Coroutine prizeCoroutine;
 
     private void Start()
     {
         ShowMainMenu();
+
+        prizeRevealImage.SetActive(false);
+       
 
         prizePanel.SetActive(false);
 
@@ -51,6 +56,10 @@ public class ModeMenu : MonoBehaviour
 
     public void ShowMainMenu()
     {
+        ResetAllProgress();
+
+        prizeRevealImage.SetActive(false);
+
         startBackgroundImage.SetActive(true);
 
         glossariesPanel.SetActive(false);
@@ -61,11 +70,14 @@ public class ModeMenu : MonoBehaviour
 
     public void BackToMainPanel()
     {
+        ResetAllProgress();
         ShowMainMenu();
     }
 
     public void OpenGlossaries()
     {
+        backToDashboardButton.gameObject.SetActive(false);
+
         ShowOnlyPanel(glossariesPanel);
 
         glossaryQuiz.StartNewAttempt();
@@ -73,6 +85,8 @@ public class ModeMenu : MonoBehaviour
 
     public void OpenSentences()
     {
+        backToDashboardButton.gameObject.SetActive(false);
+
         ShowOnlyPanel(sentencesPanel);
 
         sentencesQuiz.StartNewAttempt();
@@ -97,6 +111,8 @@ public class ModeMenu : MonoBehaviour
 
     public void LessonCompleted(bool isGlossary)
     {
+        backToDashboardButton.gameObject.SetActive(false);
+
         if (isGlossary)
         {
             glossariesCompleted = true;
@@ -124,6 +140,16 @@ public class ModeMenu : MonoBehaviour
         }
     }
 
+    public void ResetAllProgress()
+    {
+        glossariesCompleted = false;
+        sentencesCompleted = false;
+
+        glossaryQuiz.ResetProgress();
+        sentencesQuiz.ResetProgress();
+
+        Debug.Log("All lesson progress reset!");
+    }
 
     public void OpenOtherLesson(bool completedGlossaries)
     {
@@ -146,6 +172,8 @@ public class ModeMenu : MonoBehaviour
     {
         ShowOnlyPanel(prizePanel);
 
+        prizeRevealImage.SetActive(true);
+
         firstPrizeGroup.SetActive(true);
         secondPrizeGroup.SetActive(false);
         backToDashboardButton.gameObject.SetActive(false);
@@ -167,5 +195,5 @@ public class ModeMenu : MonoBehaviour
     }
 
 
-   
+
 }
