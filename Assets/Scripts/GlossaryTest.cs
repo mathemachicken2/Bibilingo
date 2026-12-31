@@ -88,9 +88,11 @@ public class GlossaryTest : MonoBehaviour
             () => modeMenu.OpenOtherLesson(false)
         );
 
-        redeemPrizeButton.onClick.AddListener(
-            modeMenu.OpenPrizePanel
-        );
+        redeemPrizeButton.onClick.AddListener(() =>
+        {
+            AudioManager.Instance.PlayRedeemPrize();
+            modeMenu.OpenPrizePanel();
+        });
 
         initialized = true;
 
@@ -183,11 +185,15 @@ public class GlossaryTest : MonoBehaviour
         {
             correctAnswers++;
 
+            AudioManager.Instance.PlayCorrectAnswer();
+
             correctImage.SetActive(true);
             correctText.gameObject.SetActive(true);
         }
         else
         {
+
+            AudioManager.Instance.PlayWrongAnswer();
             wrongImage.SetActive(true);
             wrongText.gameObject.SetActive(true);
         }
